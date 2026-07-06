@@ -15,7 +15,7 @@ class CreateArticleTable extends Migration
     {
         Schema::create('articles', static function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('name')->unique();
             $table->timestamps();
         });
     }

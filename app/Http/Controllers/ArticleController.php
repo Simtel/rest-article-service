@@ -26,8 +26,12 @@ class ArticleController extends Controller
      */
     public function show(int $id): JsonResponse
     {
-        $article = Article::whereId($id)->with('tags')->get();
-        return response()->json($article);
+        try {
+            $article = Article::whereId($id)->with('tags')->firstOrFail();
+            return response()->json($article);
+        } catch (ModelNotFoundException) {
+            return response()->json(['error' => 'Article not found'], 404);
+        }
     }
 
     /**
@@ -58,7 +62,7 @@ class ArticleController extends Controller
         } catch (ValidationException $e) {
             return response()->json($e->errors(), 422);
         } catch (Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Internal server error'], 500);
         }
     }
 
@@ -89,7 +93,7 @@ class ArticleController extends Controller
         } catch (ValidationException $e) {
             return response()->json($e->errors(), 422);
         } catch (Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Internal server error'], 500);
         }
     }
 
@@ -106,7 +110,7 @@ class ArticleController extends Controller
         } catch (ModelNotFoundException) {
             return response()->json(['error' => 'Article not found'], 404);
         } catch (Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Internal server error'], 500);
         }
     }
 
@@ -146,7 +150,7 @@ class ArticleController extends Controller
         } catch (ValidationException $e) {
             return response()->json($e->errors(), 422);
         } catch (Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Internal server error'], 500);
         }
     }
 

@@ -33,7 +33,7 @@ class TagController extends Controller
         } catch (ValidationException $e) {
             return response()->json($e->errors(), 422);
         } catch (Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Internal server error'], 500);
         }
     }
 
@@ -56,7 +56,7 @@ class TagController extends Controller
         } catch (ValidationException $e) {
             return response()->json($e->errors(), 422);
         } catch (Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Internal server error'], 500);
         }
     }
 
@@ -82,7 +82,7 @@ class TagController extends Controller
             $tags = Tag::all();
             return response()->json($tags);
         } catch (Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Internal server error'], 500);
         }
     }
 
@@ -99,7 +99,7 @@ class TagController extends Controller
         } catch (ModelNotFoundException) {
             return response()->json(['error' => 'Tag not found'], 404);
         } catch (Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Internal server error'], 500);
         }
     }
 }

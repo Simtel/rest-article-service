@@ -41,13 +41,8 @@ class TagsTest extends TestCase
         $oldTag = Tag::first();
         /** @var \App\Models\Tag $oldTag */
         $this->put(
-            route(
-                'tag.update',
-                [
-                    'id' => $oldTag->id,
-                    'name' => $name
-                ]
-            )
+            route('tag.update', ['id' => $oldTag->id]),
+            ['name' => $name]
         )
             ->seeJson([
                 'name' => $name

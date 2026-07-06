@@ -66,13 +66,8 @@ class ArticleTest extends TestCase
         Article::factory()->count(1)->create();
 
         $this->put(
-            route(
-                'article.update',
-                [
-                    'id' => new App\Models\Article()->first()?->id,
-                    'name' => $name
-                ]
-            )
+            route('article.update', ['id' => new App\Models\Article()->first()?->id]),
+            ['name' => $name]
         )
             ->seeJson([
                 'name' => $name
@@ -188,8 +183,8 @@ class ArticleTest extends TestCase
     public function testShowArticleNotFound(): void
     {
         $this->get(route('article', ['id' => 9999]))
-            ->seeStatusCode(200)
-            ->seeJsonEquals([]);
+            ->seeStatusCode(404)
+            ->seeJson(['error' => 'Article not found']);
     }
 
     /**

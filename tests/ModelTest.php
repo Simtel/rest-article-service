@@ -324,7 +324,9 @@ class ModelTest extends TestCase
         $syncedTagIds = $article->tags->pluck('id')->toArray();
         $expectedTagIds = $tags->skip(2)->take(3)->pluck('id')->toArray();
 
-        $this->assertEquals(sort($expectedTagIds), sort($syncedTagIds));
+        sort($expectedTagIds);
+        sort($syncedTagIds);
+        $this->assertEquals($expectedTagIds, $syncedTagIds);
     }
 
     /**
