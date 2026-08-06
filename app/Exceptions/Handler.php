@@ -2,8 +2,10 @@
 
 namespace App\Exceptions;
 
+use App\Models\Tag;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,6 +57,25 @@ class Handler extends ExceptionHandler
     #[\Override]
     public function render($request, Throwable $exception): Response|JsonResponse|\Symfony\Component\HttpFoundation\Response
     {
+        if ($exception instanceof ValidationException) {
+            return response()->json($exception->errors(), Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if ($exception instanceof ModelNotFoundException) {
+            return $this->modelNotFound($exception);
+        }
+
         return parent::render($request, $exception);
+    }
+
+    /**
+     * @param ModelNotFoundException<Model> $exception
+     */
+    private function modelNotFound(ModelNotFoundException $exception): JsonResponse
+    {
+        $model = $exception->getModel();
+        $message = $model === Tag::class ? 'Tag not found' : 'Article not found';
+
+        return response()->json(['error' => $message], Response::HTTP_NOT_FOUND);
     }
 }

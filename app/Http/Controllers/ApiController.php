@@ -40,7 +40,7 @@ abstract class ApiController extends Controller
      */
     protected function error(string $message, int $status = Response::HTTP_BAD_REQUEST, array $errors = []): JsonResponse
     {
-        $response = ['message' => $message];
+        $response = ['error' => $message];
 
         if (!empty($errors)) {
             $response['errors'] = $errors;
@@ -55,16 +55,6 @@ abstract class ApiController extends Controller
     protected function notFound(string $message = 'Resource not found'): JsonResponse
     {
         return $this->error($message, Response::HTTP_NOT_FOUND);
-    }
-
-    /**
-     * Return a validation error response.
-     *
-     * @param array<string, mixed> $errors
-     */
-    protected function validationError(array $errors): JsonResponse
-    {
-        return $this->error('Validation failed', Response::HTTP_UNPROCESSABLE_ENTITY, $errors);
     }
 
     /**
