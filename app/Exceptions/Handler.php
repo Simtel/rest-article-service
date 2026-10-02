@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Models\Article;
 use App\Models\Tag;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -73,9 +74,14 @@ class Handler extends ExceptionHandler
      */
     private function modelNotFound(ModelNotFoundException $exception): JsonResponse
     {
-        $model = $exception->getModel();
-        $message = $model === Tag::class ? 'Tag not found' : 'Article not found';
+        $messages = [
+            Tag::class => 'Tag not found',
+            Article::class => 'Article not found',
+        ];
 
-        return response()->json(['error' => $message], Response::HTTP_NOT_FOUND);
+        return response()->json(
+            ['error' => $messages[$exception->getModel()] ?? 'Resource not found'],
+            Response::HTTP_NOT_FOUND
+        );
     }
 }

@@ -15,16 +15,16 @@ abstract class BaseValidationService
 
     /**
      * @param Request $request
-     * @param array<string, string> $rules
+     * @param array<string, mixed> $rules
      * @param array<string, string> $messages
      * @return array<string, mixed>
      * @throws ValidationException
      */
     protected function validate(Request $request, array $rules, array $messages = []): array
     {
-        /** @var array<string, mixed> $rules */
-        $rules = $this->validator->make($request->all(), $rules, $messages)->validate();
-        return $rules;
+        /** @var array<string, mixed> $validated */
+        $validated = $this->validator->make($request->all(), $rules, $messages)->validate();
+        return $validated;
     }
 
     /**

@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Contracts\ArticleRepositoryInterface;
 use App\Dto\ArticleFilterDto;
 use App\Http\Resources\ArticleResource;
-use App\Models\Article;
-use App\Models\Tag;
 use App\Services\Validation\ArticleValidationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,9 +22,7 @@ class ArticleController extends ApiController
      */
     public function show(int $id): JsonResponse
     {
-        $article = Article::whereId($id)->with('tags')->firstOrFail();
-
-        return $this->success(ArticleResource::make($article));
+        return $this->success(ArticleResource::make($this->articleRepository->findWithTags($id)));
     }
 
     /**
@@ -36,15 +32,12 @@ class ArticleController extends ApiController
     {
         $validatedData = $this->validationService->validateCreate($request);
 
-        $article = Article::create([
-            'name' => $validatedData['name']
-        ]);
+        $article = $this->articleRepository->createWithTags(
+            $validatedData['name'],
+            $validatedData['tags'] ?? []
+        );
 
-        if (!empty($validatedData['tags']) && is_array($validatedData['tags'])) {
-            $this->attachTagsToArticle($article, $validatedData['tags']);
-        }
-
-        return $this->created(ArticleResource::make($article->load('tags')));
+        return $this->created(ArticleResource::make($article));
     }
 
     /**
@@ -52,19 +45,15 @@ class ArticleController extends ApiController
      */
     public function update(int $id, Request $request): JsonResponse
     {
-        $validatedData = $this->validationService->validateUpdate($request);
+        $validatedData = $this->validationService->validateUpdate($request, $id);
 
-        $article = Article::findOrFail($id);
-        $article->update([
-            'name' => $validatedData['name']
-        ]);
+        $article = $this->articleRepository->updateWithTags(
+            $id,
+            $validatedData['name'],
+            $validatedData['tags'] ?? null
+        );
 
-        if (isset($validatedData['tags']) && is_array($validatedData['tags'])) {
-            $article->tags()->detach();
-            $this->attachTagsToArticle($article, $validatedData['tags']);
-        }
-
-        return $this->success(ArticleResource::make($article->load('tags')));
+        return $this->success(ArticleResource::make($article));
     }
 
     /**
@@ -72,8 +61,7 @@ class ArticleController extends ApiController
      */
     public function delete(int $id): JsonResponse
     {
-        $article = Article::findOrFail($id);
-        $article->delete();
+        $this->articleRepository->delete($id);
 
         return $this->success(['success' => true]);
     }
@@ -87,7 +75,7 @@ class ArticleController extends ApiController
 
         $filterDto = new ArticleFilterDto();
 
-        if (!empty($validatedData['tags']) && is_array($validatedData['tags'])) {
+        if (!empty($validatedData['tags'])) {
             /** @var int[] $tagIds */
             $tagIds = array_column($validatedData['tags'], 'id');
             $tagIds = array_filter(array_map(fn ($id): int => (int)$id, $tagIds));
@@ -96,32 +84,19 @@ class ArticleController extends ApiController
             }
         }
 
-        if (!empty($validatedData['name']) && is_string($validatedData['name'])) {
+        if (!empty($validatedData['name'])) {
             $trimmedName = trim($validatedData['name']);
             if ($trimmedName !== '') {
                 $filterDto->setName($trimmedName);
             }
         }
 
+        if (isset($validatedData['limit'])) {
+            $filterDto->setLimit((int) $validatedData['limit']);
+        }
+
         $articles = $this->articleRepository->findByFilter($filterDto);
 
         return $this->success(ArticleResource::collection($articles));
-    }
-
-    /**
-     * Attach tags to an article.
-     *
-     * @param Article $article
-     * @param mixed[] $tags
-     * @return void
-     */
-    private function attachTagsToArticle(Article $article, array $tags): void
-    {
-        foreach ($tags as $tagData) {
-            if (is_array($tagData) && isset($tagData['name']) && is_string($tagData['name'])) {
-                $tag = Tag::firstOrCreate(['name' => $tagData['name']]);
-                $article->tags()->save($tag);
-            }
-        }
     }
 }

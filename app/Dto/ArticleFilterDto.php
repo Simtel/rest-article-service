@@ -11,6 +11,7 @@ class ArticleFilterDto
      * @var int[]|null
      */
     private ?array $tagsIds = null;
+    private int $limit = 100;
 
     /**
      * @return int[]|null
@@ -37,5 +38,15 @@ class ArticleFilterDto
     public function setName(?string $name): void
     {
         $this->name = $name;
+    }
+
+    public function getLimit(): int
+    {
+        return $this->limit;
+    }
+
+    public function setLimit(int $limit): void
+    {
+        $this->limit = max(1, min($limit, 1000));
     }
 }

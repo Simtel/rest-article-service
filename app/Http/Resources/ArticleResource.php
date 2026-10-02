@@ -19,7 +19,7 @@ class ArticleResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'tags' => TagResource::collection($this->tags),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
         ];
     }
 }
