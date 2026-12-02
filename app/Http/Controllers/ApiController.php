@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Laravel\Lumen\Routing\Controller as BaseController;
 
-abstract class ApiController extends Controller
+abstract class ApiController extends BaseController
 {
     /**
      * Return a successful response.

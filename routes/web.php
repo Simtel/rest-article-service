@@ -20,6 +20,7 @@ $router->get('/', fn () => $router->app->version());
 
 $router->group(['prefix' => 'api'], callback: static function () use ($router): void {
     $router->get('info', fn () => new JsonResponse(['info' => true], 200));
+    $router->get('articles', ['as' => 'article.index', 'uses' => 'ArticleController@showlist']);
     $router->get(uri: 'articles/{id}', action: ['as' => 'article', 'uses' => 'ArticleController@show']);
     $router->post(uri: 'articles/list', action: ['as' => 'article.lists', 'uses' => 'ArticleController@showlist']);
     $router->post(uri: 'articles', action: ['as' => 'article.create', 'uses' => 'ArticleController@create']);

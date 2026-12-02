@@ -17,10 +17,10 @@ class ExampleTest extends TestCase
         );
     }
 
-    public function testXDebugHash(): void
+    public function testXDebugHashAbsent(): void
     {
         $this->get('/api/info');
 
-        $this->seeHeader('X-DEBUG-HASH', sha1((string)$this->response->getContent()));
+        $this->assertFalse($this->response->headers->has('X-DEBUG-HASH'));
     }
 }

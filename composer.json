@@ -16,7 +16,7 @@
         "laravel/pint": "^1.0",
         "mockery/mockery": "^1.0",
         "phpunit/phpunit": "^13.0",
-        "rector/rector": "dev-main"
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-4": {

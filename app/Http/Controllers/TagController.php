@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\TagResource;
 use App\Models\Tag;
 use App\Services\Validation\TagValidationService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -22,9 +23,16 @@ class TagController extends ApiController
     {
         $validatedData = $this->validationService->validateCreate($request);
 
-        $tag = Tag::create([
-            'name' => $validatedData['name']
-        ]);
+        try {
+            $tag = Tag::create([
+                'name' => $validatedData['name']
+            ]);
+        } catch (QueryException $e) {
+            if (str_contains((string) $e->getMessage(), '1062') || str_contains((string) $e->getMessage(), '23000')) {
+                return $this->error('The name has already been taken.', JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            throw $e;
+        }
 
         return $this->created(TagResource::make($tag));
     }
@@ -37,9 +45,17 @@ class TagController extends ApiController
         $validatedData = $this->validationService->validateUpdate($request, $id);
 
         $tag = Tag::findOrFail($id);
-        $tag->update([
-            'name' => $validatedData['name']
-        ]);
+
+        try {
+            $tag->update([
+                'name' => $validatedData['name']
+            ]);
+        } catch (QueryException $e) {
+            if (str_contains((string) $e->getMessage(), '1062') || str_contains((string) $e->getMessage(), '23000')) {
+                return $this->error('The name has already been taken.', JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            throw $e;
+        }
 
         return $this->success(TagResource::make($tag));
     }
@@ -59,7 +75,7 @@ class TagController extends ApiController
      */
     public function index(): JsonResponse
     {
-        $tags = Tag::all();
+        $tags = Tag::query()->orderBy('id')->limit(100)->get();
 
         return $this->success(TagResource::collection($tags));
     }

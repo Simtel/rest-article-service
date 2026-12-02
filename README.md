@@ -22,11 +22,12 @@ A modern, lightweight RESTful API service built with Lumen framework for managin
 ## 📋 API Endpoints
 
 ### Articles
+- `GET /api/articles` - List all articles with optional tag filtering (alias of `POST /api/articles/list`)
+- `POST /api/articles/list` - List all articles with optional tag filtering
 - `POST /articles` - Create a new article with tags
 - `PUT /articles/{id}` - Update an existing article
 - `DELETE /articles/{id}` - Delete an article
 - `GET /articles/{id}` - Get article by ID with all associated tags
-- `GET /articles` - List all articles with optional tag filtering
 
 ### Tags
 - `POST /tags` - Create a new tag
@@ -37,10 +38,10 @@ A modern, lightweight RESTful API service built with Lumen framework for managin
 ### Filtering Examples
 ```bash
 # Get articles with specific tags
-GET /articles?tags=php,laravel
+GET /api/articles?tags=php,laravel
 
 # Filter articles by name
-GET /articles?name=introduction
+GET /api/articles?name=introduction
 ```
 
 ## 🛠 Technology Stack
@@ -309,12 +310,13 @@ docker-compose -f docker-compose.prod.yml up -d
 
 ## 📖 API Documentation
 
-Detailed API documentation is available in the `/docs` directory or can be generated using:
+API routes are registered in `routes/web.php`. The current route list is the source of truth:
 
 ```bash
-# Generate API documentation
-make docs
+docker exec --user www-data rest-article-web php artisan route:list
 ```
+
+There is no separate `/docs` directory and no `make docs` target yet.
 
 The service provides consistent JSON responses with the following structure:
 

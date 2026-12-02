@@ -31,8 +31,6 @@ class Tag extends Model
     /** @use HasFactory<TagFactory> */
     use HasFactory;
 
-    public const TABLE = 'tags';
-
     /**
      * @var list<string>
      */

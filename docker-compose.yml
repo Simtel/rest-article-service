@@ -10,13 +10,13 @@ services:
       MYSQL_DATABASE: rest-article
       MYSQL_ROOT_PASSWORD: example
     ports:
-      - '3306:3306'
+      - '127.0.0.1:3306:3306'
 
   adminer:
     container_name: rest-article-adminer
     image: adminer
     ports:
-      - '8080:8080'
+      - '127.0.0.1:8080:8080'
 
   web:
     container_name: rest-article-web
@@ -37,7 +37,7 @@ services:
     container_name: rest-article-nginx
     image: 'nginx:1.17'
     ports:
-      - '80:80'
+      - '127.0.0.1:80:80'
     volumes:
       - './public:/var/www/html'
       - './docker/nginx/nginx.conf:/etc/nginx/nginx.conf'

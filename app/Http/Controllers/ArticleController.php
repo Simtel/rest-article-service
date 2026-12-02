@@ -6,6 +6,7 @@ use App\Contracts\ArticleRepositoryInterface;
 use App\Dto\ArticleFilterDto;
 use App\Http\Resources\ArticleResource;
 use App\Services\Validation\ArticleValidationService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -32,10 +33,17 @@ class ArticleController extends ApiController
     {
         $validatedData = $this->validationService->validateCreate($request);
 
-        $article = $this->articleRepository->createWithTags(
-            $validatedData['name'],
-            $validatedData['tags'] ?? []
-        );
+        try {
+            $article = $this->articleRepository->createWithTags(
+                $validatedData['name'],
+                $validatedData['tags'] ?? []
+            );
+        } catch (QueryException $e) {
+            if (str_contains((string) $e->getMessage(), '1062') || str_contains((string) $e->getMessage(), '23000')) {
+                return $this->error('The name has already been taken.', JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            throw $e;
+        }
 
         return $this->created(ArticleResource::make($article));
     }
@@ -47,11 +55,18 @@ class ArticleController extends ApiController
     {
         $validatedData = $this->validationService->validateUpdate($request, $id);
 
-        $article = $this->articleRepository->updateWithTags(
-            $id,
-            $validatedData['name'],
-            $validatedData['tags'] ?? null
-        );
+        try {
+            $article = $this->articleRepository->updateWithTags(
+                $id,
+                $validatedData['name'],
+                $validatedData['tags'] ?? null
+            );
+        } catch (QueryException $e) {
+            if (str_contains((string) $e->getMessage(), '1062') || str_contains((string) $e->getMessage(), '23000')) {
+                return $this->error('The name has already been taken.', JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            throw $e;
+        }
 
         return $this->success(ArticleResource::make($article));
     }

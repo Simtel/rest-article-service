@@ -96,6 +96,22 @@ class TagsTest extends TestCase
     /**
      * @return void
      */
+    public function testListTagsIsCappedAt100(): void
+    {
+        Tag::factory()->count(150)->create();
+
+        $this->get(route('tag.index'))
+            ->seeStatusCode(200);
+
+        /** @var list<array<string, mixed>> $body */
+        $body = json_decode((string) $this->response->getContent(), true);
+        $this->assertLessThanOrEqual(100, count($body));
+        $this->assertCount(count($body), $body);
+    }
+
+    /**
+     * @return void
+     */
     public function testDeleteTag(): void
     {
         Tag::factory()->count(3)->create();

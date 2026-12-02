@@ -42,6 +42,25 @@ class ArticleRepositoryTest extends TestCase
     /**
      * @return void
      */
+    public function testFindByFilterOrdersById(): void
+    {
+        Article::factory()->count(5)->create();
+
+        $dto = new ArticleFilterDto();
+
+        $result = $this->repository->findByFilter($dto);
+
+        /** @var list<int> $ids */
+        $ids = $result->pluck('id')->toArray();
+        $sorted = $ids;
+        sort($sorted, SORT_NUMERIC);
+
+        $this->assertSame($sorted, $ids);
+    }
+
+    /**
+     * @return void
+     */
     public function testFindByFilterWithNameFilter(): void
     {
         // Create test articles

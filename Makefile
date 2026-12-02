@@ -23,8 +23,8 @@ env: ##Copy env file
 	cp .env.example .env
 restart: stop up ## Restart docker containers
 
-mysql-console: ## Mysql Console Failed
-	@docker exec -it rest-article-db /usr/bin/mysql -uroot -pexample
+mysql-console: ## Mysql console (password comes from container env, not host command line)
+	@docker exec -i rest-article-db sh -c 'MYSQL_PWD=$$MYSQL_ROOT_PASSWORD /usr/bin/mysql -uroot'
 
 php-console: ## PHP console
 	docker exec -it --user www-data rest-article-web bash
